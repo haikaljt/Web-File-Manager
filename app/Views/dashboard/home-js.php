@@ -4,6 +4,19 @@
     var table_recent_file;
     var file;
     var param_id_parent;
+    var param_searchinput;
+
+    $(document).ready(function() {
+        getDataFile();
+        $('#searchInput').unbind().keyup(function() {
+            getDataFile();
+        });
+    });
+
+    function searchFile() {
+        getDataFile();
+
+    }
 
     $(document).ready(function() {
 
@@ -26,6 +39,7 @@
                 allowMultiple: false,
                 instantUpload: false,
                 allowProcess: false
+
             });
 
         table = $("#tabel_data").DataTable({
@@ -42,79 +56,53 @@
             "ajax": {
                 "url": "<?php echo base_url('file_ajax_list') ?>",
                 "type": "POST",
-                "data": function(params) {
-                    params.id_parent = $('#parent_id').val();
+                "data": function(d) {
+                    d.id_parent = $('#parent_id').val();
+                    d.filter_category = $('#filter_category').val();
+                    d.filter_type_file = $('#filter_type_file').val();
+                    d.filter_periode = $('#filter_periode').val();
+                    d.filter_user_created = $('#filter_user_created').val();
                 }
             },
             //Set column definition initialisation properties.
             "columnDefs": [{
-                    "targets": [1, 2, 3, 4],
-                    "className": 'text-center'
+                    "targets": ["_all"],
+                    "className": 'text-center',
+                    "searchable": true
                 },
                 {
                     "targets": [-1], //last column
                     "render": function(data, type, row) {
-                        return "<div class=\"d-inline mx-1\"><a class=\"btn btn-sm btn-warning\" href=\"javascript:void(0)\" title=\"Edit\" onclick=\"edit(" + row[4] + ")\"><i class=\"fas fa-edit\"></i></a></div><div class=\"d-inline mx-1\"><a class=\"btn btn-sm btn-danger\" href=\"javascript:void(0)\" title=\"Delete\"  onclick=\"deldata(" + row[4] + ")\"><i class=\"fas fa-trash\"></a></div>"
+                        return "<div class=\"d-inline mx-1\"><a class=\"btn btn-sm btn-warning\" href=\"javascript:void(0)\" title=\"Edit\" onclick=\"edit(" + row[7] + ")\"><i class=\"fas fa-edit\"></i></a></div><div class=\"d-inline mx-1\"><a class=\"btn btn-sm btn-danger\" href=\"javascript:void(0)\" title=\"Delete\"  onclick=\"deldata(" + row[7] + ")\"><i class=\"fas fa-trash\"></a></div>"
                     },
                     "orderable": false, //set not orderable
+                    "searchable": false
                 },
                 {
                     "targets": [0], //last column
                     "render": function(data, type, row) {
-                        if (row[2] === 'folder') {
-                            return "<a class=\"\" href=\"javascript:void(0)\" title=\"Edit\" onclick=\"go_to(" + row[4] + ")\"><i class=\"far fa-folder mr-2\"></i> " + row[0] + "</a>";
-                        } else {
 
-                            var param_icon = "far fa-file";
-                            if (row[5] === 'csv' || row[5] === 'xlsx' || row[5] === 'xls') {
-                                param_icon = "far fa-file-excel";
-                            } else if (row[5] === 'doc' || row[5] === 'docx') {
-                                param_icon = "far fa-file-word";
-                            } else if (row[5] === 'ppt' || row[5] === 'pptx') {
-                                param_icon = "far fa-file-powerpoint";
-                            } else if (row[5] === 'pdf') {
-                                param_icon = "far fa-file-pdf";
-                            }
-
-                            return "<a class=\"\" href=\"javascript:void(0)\" title=\"download\" onclick=\"download_data(" + row[4] + ")\"><i class=\"" + param_icon + " mr-2\"></i> " + row[0] + "." + row[5] + "</a>";
+                        var param_icon = "far fa-file";
+                        if (row[8] === 'csv' || row[8] === 'xlsx' || row[8] === 'xls') {
+                            param_icon = "far fa-file-excel text-dark";
+                        } else if (row[8] === 'doc' || row[8] === 'docx') {
+                            param_icon = "far fa-file-word text-dark";
+                        } else if (row[8] === 'ppt' || row[8] === 'pptx') {
+                            param_icon = "far fa-file-powerpoint text-dark";
+                        } else if (row[8] === 'pdf') {
+                            param_icon = "far fa-file-pdf text-dark";
                         }
+
+                        return "<a class=\"text-dark\" href=\"javascript:void(0)\" title=\"download\" onclick=\"download_data(" + row[0] + ")\"><i class=\"" + param_icon + " mr-2\"></i> " + row[0] + "." + row[8] + "</a>";
+
                     }
                 },
                 {
-                    "searchable": false,
+                    "searchable": true,
                     "orderable": false,
                     "targets": 0
                 }
             ],
-
-        });
-
-        table_recent_file = $("#tabel_recent_file").DataTable({
-            // "lengthMenu": [5, 10],
-            "paging": false,
-            "searching": false,
-            "info": false,
-            "responsive": true,
-            "autoWidth": false,
-            "language": {
-                "sEmptyTable": "Data Belum Ada"
-            },
-            "processing": true, //Feature control the processing indicator.
-            "serverSide": true, //Feature control DataTables' server-side processing mode.
-            "order": [], //Initial no order.
-
-            // Load data for the table's content from an Ajax source
-            "ajax": {
-                "url": "<?php echo base_url('ajax_list_recent_file') ?>",
-                "type": "POST"
-            },
-            //Set column definition initialisation properties.
-            "columnDefs": [{
-                "targets": [1, 2, 3],
-                "className": 'text-center',
-                "orderable": false,
-            }, ],
-
         });
 
         $("input").change(function() {
@@ -133,16 +121,9 @@
             $(this).removeClass('is-invalid');
         });
 
-        $('.section_file').hide();
-        param_id_parent = $('#parent_id').val();
-        getDataFile(param_id_parent);
-        getDataFolder(param_id_parent);
+        getDataFile();
 
     });
-
-    function reload_table() {
-        table.ajax.reload(null, false); //reload datatable ajax 
-    }
 
     const Toast = Swal.mixin({
         toast: true,
@@ -150,6 +131,10 @@
         showConfirmButton: false,
         timer: 3000
     });
+
+    function reload_table() {
+        table.ajax.reload(null, false); //reload datatable ajax 
+    }
 
 
     function go_to(id) {
@@ -168,7 +153,7 @@
         var params = $('#parent_id').val();
 
         $.ajax({
-            url: "<?php echo site_url('manage/edit') ?>/" + params,
+            url: "<?php echo site_url('dashboard/edit') ?>/" + params,
             type: "GET",
             dataType: "JSON",
             success: function(data) {
@@ -222,21 +207,35 @@
         });
     }
 
-    function add_folder() {
-        save_method = 'add';
+    function filtered_by() {
         $('#form')[0].reset(); // reset form on modals
         $('.form-group').removeClass('has-error'); // clear error class
         $('.help-block').empty(); // clear error string
 
-        $('.section_file').hide();
+        $('.section_file').show();
 
-        $('#label_name').text('Nama Folder');
-        $('[name="type"]').val('folder');
+        $('#label_name').text('Nama File');
+        $('[name="type"]').val('file');
         $('[name="id_parent"]').val($('#parent_id').val());
         $('[name="method"]').val('add');
-        $('#modal_form').modal('show'); // show bootstrap modal
-        $('.modal-title').text('Add Folder'); // Set Title to Bootstrap modal title
+        $('#modal_form_filter').modal('show'); // show bootstrap modal
+        $('.modal-title').text('Filter'); // Set Title to Bootstrap modal title        
     }
+
+    function filter() {
+        table.draw();
+        getDataFile();
+        $('#modal_form_filter').modal('hide');
+    }
+
+    function clear_filter() {
+        $('#form_filter')[0].reset(); // Reset the form
+        table.draw();
+        getDataFile();
+        $('#modal_form_filter').modal('hide');
+    }
+
+    
 
     function add_file() {
         save_method = 'add';
@@ -248,10 +247,9 @@
 
         $('#label_name').text('Nama File');
         $('[name="type"]').val('file');
-        $('[name="id_parent"]').val($('#parent_id').val());
         $('[name="method"]').val('add');
-        $('#modal_form').modal('show'); // show bootstrap modal
-        $('.modal-title').text('Add File'); // Set Title to Bootstrap modal title
+        $('#modal_form_file').modal('show'); // show bootstrap modal
+        $('.modal-title').text('Add File'); // Set Title to Bootstrap modal title        
     }
 
     function edit(id) {
@@ -259,21 +257,26 @@
         $('#form')[0].reset(); // reset form on modals
         $('.form-group').removeClass('has-error'); // clear error class
         $('.help-block').empty(); // clear error string
+        $('.section_file').show();
 
         $('[name="method"]').val('edit');
         //Ajax Load data from ajax
         $.ajax({
-            url: "<?php echo site_url('manage/edit') ?>/" + id,
+            url: "<?php echo site_url('dashboard/edit') ?>/" + id,
             type: "GET",
             dataType: "JSON",
             success: function(data) {
-                $('[name="id_user"]').val(data.id_user);
-                $('[name="username"]').val(data.username);
-                $('[name="nama_project"]').val(data.nama_project);
-                $('[name="status"]').val(data.status);
-                $('[name="id_level"]').val(data.id_level);
+                $('[name="id"]').val(data.id);
+                $('[name="nama"]').val(data.nama);
+                $('[name="keterangan"]').val(data.keterangan);
+                $('[name="periode"]').val(data.periode);
+                $('[name="category"]').val(data.category);
+                $('[name="divisi"]').val(data.divisi);
+                $('[name="departemen"]').val(data.departemen);
+                $('[name="user_created"]').val(data.user_created);
+                
 
-                if (data.photo != null) {
+                if (data.file != null) {
                     file.setOptions({
                         filePosterMaxHeight: '200px',
                         onupdatefiles: () => {
@@ -283,27 +286,27 @@
                         },
                         files: [{
                             // the server file reference
-                            source: "<?= base_url() ?>uploads/user/" + data.photo,
+                            source: "<?= base_url() ?>uploads/file/" + data.file,
                             // set type to local to indicate an already uploaded file
                             options: {
                                 type: "local",
                                 // stub file information
                                 file: {
-                                    name: data.photo,
+                                    name: data.file,
                                     size: 2000000,
                                     type: "image/jpeg",
                                 },
                                 // pass poster property
                                 metadata: {
-                                    poster: "<?= base_url() ?>uploads/user/" + data.photo,
+                                    poster: "<?= base_url() ?>uploads/file/" + data.file,
                                 },
                             },
                         }]
                     });
                 }
 
-                $('#modal_form').modal('show'); // show bootstrap modal when complete loaded
-                $('.modal-title').text('Ubah Project'); // Set title to Bootstrap modal title
+                $('#modal_form_file').modal('show'); // Show file modal
+                $('.modal-title').text('Ubah File'); // Set title to Bootstrap modal title for file
 
             },
             error: function(jqXHR, textStatus, errorThrown) {
@@ -312,17 +315,17 @@
         });
     }
 
-    function save() {
-        $('#btnSave').text('saving...'); //change button text
-        $('#btnSave').attr('disabled', true); //set button disable
 
-        var url = "<?php echo site_url('/manage/save') ?>";
+    function save() {
+        $('#btnSave').text('saving...'); // Change button text
+        $('#btnSave').attr('disabled', true); // Disable button
+
+        var url = "<?php echo site_url('/dashboard/save') ?>";
         var formdata = new FormData($('#form')[0]);
 
-        // append FilePond files into the form data
+        // Append FilePond files into the form data
         pondFiles = file.getFiles();
         for (var i = 0; i < pondFiles.length; i++) {
-            // append the blob file
             formdata.append('file', pondFiles[i].file);
         }
 
@@ -335,26 +338,28 @@
             contentType: false,
             processData: false,
             success: function(data) {
-                if (data.status) {
-                    $('#modal_form').modal('hide');
-                    reload_table();
+                var toastType = 'success';
+                var toastTitle = '';
 
-                    param_id_parent = $('#parent_id').val();
-                    getDataFile(param_id_parent);
+                if (data.status) {
 
                     if (save_method == 'add') {
-                        Toast.fire({
-                            icon: 'success',
-                            title: 'Berhasil Disimpan!'
-                        });
+                        toastTitle = 'Berhasil Disimpan!';
                     } else if (save_method == 'update') {
-                        Toast.fire({
-                            icon: 'success',
-                            title: 'Berhasil Dihapus!'
-                        });
+                        toastTitle = 'Berhasil Diubah!';
                     }
-                } else if (data.error) {
 
+                    Swal.fire({
+                        icon: toastType,
+                        title: toastTitle,
+                        text: data.message
+                    });
+
+                    reload_table();
+                    getDataFile();
+                    $('#modal_form_file').modal('hide');
+
+                } else if (data.error) {
                     Toast.fire({
                         icon: 'error',
                         title: data.pesan
@@ -371,22 +376,25 @@
                         }
                     });
                 }
-                $('#btnSave').text('Simpan'); //change button text
-                $('#btnSave').attr('disabled', false); //set button enable
+                $('#btnSave').text('Simpan'); // Change button text
+                $('#btnSave').attr('disabled', false); // Enable button
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 alert(textStatus);
-                // alert('Error adding / update data');
                 Toast.fire({
                     icon: 'error',
                     title: 'Error!!.'
                 });
-                $('#btnSave').text('Simpan'); //change button text
-                $('#btnSave').attr('disabled', false); //set button enable
-
+                $('#btnSave').text('Simpan'); // Change button text
+                $('#btnSave').attr('disabled', false); // Enable button
             }
         });
     }
+
+    function reload_table() {
+        table.ajax.reload(null, false); //reload datatable ajax 
+    }
+
 
     //delete
     function deldata(id) {
@@ -402,7 +410,7 @@
         }).then((result) => {
             if (result.value) {
                 $.ajax({
-                    url: "<?php echo site_url('manage/delete'); ?>",
+                    url: "<?php echo site_url('dashboard/delete'); ?>",
                     type: "POST",
                     data: "id=" + id,
                     cache: false,
@@ -436,19 +444,21 @@
     let page_size = 8;
     let return_pages = "";
 
-    function getDataFile(param_id_parent) {
-
-        //Ajax Load data from ajax
+    function getDataFile(id) {
         $.ajax({
-            url: "<?php echo site_url('manage/get_data_file') ?>",
+            url: "<?php echo site_url('dashboard/get_data_file') ?>",
             type: "POST",
             dataType: "JSON",
             data: {
-                id_parent: param_id_parent,
+                nama: $("#searchInput").val(),
+                filter_category: $('#filter_category').val(),
+                filter_type_file: $('#filter_type_file').val(),
+                filter_periode: $('#filter_periode').val(),
+                filter_user_created: $('#filter_user_created').val(),
             },
             success: function(data) {
+                // Debugging
                 DataFile = data.data;
-
                 pages = paginate(DataFile, page_size);
 
                 $(".list-item").html('');
@@ -471,12 +481,12 @@
                 useNextLoad();
 
             },
-            async: false, // <- this turns it into synchronous
             error: function(jqXHR, textStatus, errorThrown) {
                 alert('Error get data from ajax');
             }
         });
     }
+
 
     function useNextLoad() {
         currentPage = currentPage;
@@ -519,30 +529,29 @@
             var param_icon = "far fa-file";
             if (element.type_file === 'csv' || element.type_file === 'xlsx' || element.type_file === 'xls') {
                 param_icon = "far fa-file-excel";
-            } else if (element.type_file === 'doc' || element.type_file === 'docx') {
-                param_icon = "far fa-file-word";
             } else if (element.type_file === 'ppt' || element.type_file === 'pptx') {
                 param_icon = "far fa-file-powerpoint";
             } else if (element.type_file === 'pdf') {
                 param_icon = "far fa-file-pdf";
-            } else if (element.type_file === 'png' || element.type_file === 'jpg' || element.type_file === 'jpeg') {
-                param_icon = "far fa-file-image";
             }
 
-            html = '<div class="card mb-3 mt-4">' +
+            html = '<div class="card mb-3">' +
                 '<div class="card-body">' +
-                '<div class="row justify-content-between align-items-center">' +
-                '<div><i class="' + param_icon + ' fa-2x mr-1" style="margin-left: 7px; color: #f00;"></i></div>' +
-                '<div class="d-flex col-lg-6 col-12 mb-4 mb-lg-0 ml-4">' +
-                '<div class="ms-3">' +
+                '<div class="row">' +
+                '<div class="col-md-2 d-flex align-items-center justify-content-center">' +
+                '<div class="icon-shape icon-md bg-primary-soft rounded-2 text-center">' +
+                '<i class="' + param_icon + ' fa-2x text-danger"></i>' +
+                '</div>' +
+                '</div>' +
+                '<div class="col-md-10">' +
                 '<a href="javascript:void(0)" title="download" onclick="download_data(' + element.id + ')">' +
-                '<h5 class="mb-1 text-dark">' + element.nama + '.' + element.type_file + '</h5>' +
+                '<div class="text-dark" style="margin-bottom:-8px;"><strong><h5>' + element.nama + '.' + element.type_file + '</strong></h5></div>' +
                 '</a>' +
-                '<p class="mb-0">Uploaded by ' + element.nama_created + '</p>' +
+                '<div class="text-dark">' + element.keterangan + '</div>' +
+                '<div class="text-dark">' + element.category + '</div>' +
+                '<div class="text-dark">' + element.periode + '</div>' +
+                '<div class="text-dark">' + element.nama_created + '</div>' +
                 '</div>' +
-                '</div>' +
-                '<div class="col"><span>' + element.size_file_kb + ' Kb</span></div>' +
-                '<div class="col"><span> ' + element.updated_at + '</span></div>' +
                 '</div>' +
                 '</div>' +
                 '</div>';
@@ -558,52 +567,5 @@
             page.push(val)
             return acc
         }, [])
-    }
-
-    function getDataFolder(param_id_parent) {
-
-        //Ajax Load data from ajax
-        $.ajax({
-            url: "<?php echo site_url('manage/get_data_folder') ?>",
-            type: "POST",
-            dataType: "JSON",
-            data: {
-                id_parent: param_id_parent,
-            },
-            success: function(data) {
-                DataFile = data.data;
-
-                printFolder(DataFile);
-
-            },
-            async: false, // <- this turns it into synchronous
-            error: function(jqXHR, textStatus, errorThrown) {
-                alert('Error get data from ajax');
-            }
-        });
-    }
-
-
-    function printFolder(arr) {
-        $(".page-data-folder").html('');
-
-        arr.forEach(element => {
-
-            html = '<div class="col-lg-4">' +
-                '<div class="card">' +
-                '<div class="card-body">' +
-                '<a href="/manage/folder">' +
-                '<div class="d-flex align-items-center">' +
-                '<i class="nav-icon far fa-folder text-red" style="font-size: 25px; margin-right: 10px;"></i>' +
-                '<div class="ml-2">' +
-                '<span class="mb-0 text-dark" style="font-size: 20px;">' + element.nama + '</span>' +
-                '</div>' +
-                '</div>' +
-                '</a>' +
-                '</div>' +
-                '</div>' +
-                '</div>';
-            $(".page-data-folder").append(html);
-        });
     }
 </script>

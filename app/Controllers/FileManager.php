@@ -91,6 +91,7 @@ class FileManager extends BaseController
         ini_set('memory_limit', '512M');
         set_time_limit(3600);
         $str_query = "SELECT * FROM tbl_file where id_parent=" . $param_parent_id . " " . ($_POST['search']['value'] != "" ? "AND nama like '%" . $_POST['search']['value'] . "%'" : "");
+        $str_query = "SELECT a.*,a.updated_at as last_modified, b.nama as created_by FROM tbl_file a LEFT JOIN tbl_user b ON a.user_created=b.id_user where a.type='file'";
 
         $count = $this->db->query($str_query);
         $query = $this->db->query($str_query . " ORDER BY " . ($_POST['draw'] == "1" ? " type asc" : " type asc") . " LIMIT " . $_POST['length'] . " OFFSET " . $_POST['start']);
@@ -102,7 +103,10 @@ class FileManager extends BaseController
             $row = array();
             $row[] = $tampil->nama;
             $row[] = $tampil->keterangan;
+            $row[] = $tampil->periode;
+            $row[] = $tampil->category;
             $row[] = $tampil->type;
+            $row[] = $tampil->created_by;
             $row[] = $tampil->updated_at;
             $row[] = $tampil->id;
             $row[] = $tampil->type_file;
@@ -128,7 +132,7 @@ class FileManager extends BaseController
         $str_query = "SELECT a.*,a.updated_at as last_modified, b.nama as created_by FROM tbl_file a LEFT JOIN tbl_user b ON a.user_created=b.id_user where a.type='file'";
 
         $count = $this->db->query($str_query);
-        $query = $this->db->query($str_query . " ORDER BY " . ($_POST['draw'] == "1" ? "  a.updated_at ASC" : "  a.updated_at ASC "));
+        $query = $this->db->query($str_query . " ORDER BY " . ($_POST['draw'] == "1" ? "  a.updated_at DESC" : "  a.updated_at DESC "));
 
         $data = array();
         $no = $_POST['start'];
@@ -237,24 +241,38 @@ class FileManager extends BaseController
                     'required' => 'Keterangan tidak boleh kosong.',
                 ],
             ],
+            'category' => [
+                'rules'  => 'required',
+                'errors' => [
+                    'required' => 'Kategori tidak boleh kosong.',
+                ],
+            ],
+            'periode' => [
+                'rules'  => 'required',
+                'errors' => [
+                    'required' => 'Periode tidak boleh kosong.',
+                ],
+            ],
 
         ];
 
         if ($type === 'file') {
-            $rules['file'] = [
-                'rules'  => 'uploaded[file]',
-                'errors' => [
-                    'uploaded' => 'File tidak boleh kosong.',
-                ]
-            ];
+            if ($method === 'add') {
+                $rules['file'] = [
+                    'rules'  => 'uploaded[file]',
+                    'errors' => [
+                        'uploaded' => 'File tidak boleh kosong.',
+                    ]
+                ];
+            }
         }
-
 
         if (!$this->validate($rules)) {
             $data = [
                 'status'    => false,
                 'errors'    => [
                     'nama' => $this->validator->getError('nama'),
+                    'periode' => $this->validator->getError('periode'),
                     'keterangan' => $this->validator->getError('keterangan'),
                     'validasi_file' => $this->validator->getError('file'),
                 ]
@@ -263,6 +281,7 @@ class FileManager extends BaseController
         } else {
             $save  = array(
                 'nama' => $this->request->getVar('nama'),
+                'periode' => $this->request->getVar('periode'),
                 'keterangan'  => $this->request->getVar('keterangan'),
                 'type'  => $this->request->getVar('type'),
                 'id_parent'  => $id_parent,
@@ -333,10 +352,18 @@ class FileManager extends BaseController
         return view('/manage/type', $data);
     }
 
-    public function folder()
+    public function folder($id)
     {
-        $data['judul'] = 'Folder';
+        // Jika _cek_status mengembalikan redirect, kita lanjutkan dengan redirect tersebut
+        if ($this->_cek_status() instanceof \CodeIgniter\HTTP\RedirectResponse) {
+            return $this->_cek_status();
+        }
+
+        $data['id_parent_folder'] = $id;
+
+        $data['judul'] = 'File Manager';
+        $data['modal_data'] = show_my_modal('manage/modal_file', $data);
         $data['js'] = view('manage/manage-js', $data);
-        return view('/manage/folder', $data);
+        return view('manage/folder', $data);
     }
 }

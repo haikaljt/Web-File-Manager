@@ -1,5 +1,5 @@
 <!-- Bootstrap modal -->
-<div class="modal fade" id="modal_form" role="dialog" data-backdrop="static">
+<div class="modal fade" id="modal_form_file" role="dialog" data-backdrop="static">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -23,6 +23,32 @@
             <div class="form-group mb-3">
               <label class="form-label fs-14 text-dark" for="keterangan">Keterangan</label>
               <input type="text" class="form-control" name="keterangan" id="keterangan" placeholder="Keterangan">
+              <small class="help-block"></small>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label fs-14 text-dark" for="periode">Periode</label>
+              <input type="date" class="form-control" name="periode" id="periode" placeholder="Periode">
+              <small class="help-block"></small>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label fs-14 text-dark" for="divisi">Divisi</label>
+              <input type="text" class="form-control" name="divisi" id="divisi" placeholder="Divisi">
+              <small class="help-block"></small>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label fs-14 text-dark" for="departemen">Departemen</label>
+              <input type="text" class="form-control" name="departemen" id="departemen" placeholder="Departemen">
+              <small class="help-block"></small>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label fs-14 text-dark" for="category">Kategori</label>
+              <select class="form-control" name="category" id="category" placeholder="Category">
+                <option value="" selected disabled>Pilih Kategori</option>
+                <option value="SA">SA</option>
+                <option value="SO">SO</option>
+                <option value="Super Seru">Super Seru</option>
+                <option value="CVM">CVM</option>
+              </select>
               <small class="help-block"></small>
             </div>
             <div class="form-group mb-3 section_file">

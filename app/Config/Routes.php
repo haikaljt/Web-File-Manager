@@ -8,7 +8,6 @@ use CodeIgniter\Router\RouteCollection;
 
 $routes->get('/', 'Login::index');
 $routes->get('/login', 'Login::index');
-$routes->get('/dashboard', 'Dashboard::index');
 $routes->get('/manage', 'FileManager::index');
 $routes->get('/project', 'Project::index');
 $routes->get('/project/create', 'Project::create');
@@ -39,8 +38,7 @@ $routes->get('/powerpoint', 'FileManager::powerpoint');
 $routes->get('/excel', 'FileManager::excel');
 $routes->get('/recent', 'FileManager::recent');
 $routes->get('/manage/type', 'FileManager::type');
-$routes->get('/manage/folder', 'FileManager::folder');
-$routes->post('/file_ajax_list', 'FileManager::ajax_list');
+$routes->get('/manage/folder/(:any)', 'FileManager::folder/$1');
 $routes->post('/ajax_list_recent_file', 'FileManager::ajax_list_recent_file');
 $routes->get('/manage/edit/(:any)', 'FileManager::edit/$1');
 $routes->post('/manage/save', 'FileManager::save');
@@ -49,3 +47,13 @@ $routes->post('/recent/get_data_file', 'FileManager::get_data_file');
 $routes->post('/manage/get_data_file', 'FileManager::get_data_file');
 $routes->post('/manage/get_data_file_byType', 'FileManager::get_data_file_byType');
 $routes->post('/manage/get_data_folder', 'FileManager::get_data_folder');
+
+
+$routes->get('/dashboard', 'Dashboard::index');
+$routes->post('/file_ajax_list', 'Dashboard::file_ajax_list');
+$routes->get('/dashboard/edit/(:any)', 'Dashboard::edit/$1');
+$routes->post('/dashboard/save', 'Dashboard::save');
+$routes->post('/dashboard/delete', 'Dashboard::delete');
+$routes->post('/dashboard/get_data_file', 'Dashboard::get_data_file');
+$routes->post('/dashboard/get_data_file_byType', 'Dashboard::get_data_file_byType');
+$routes->post('/dashboard/filter', 'Dashboard::filter');

@@ -26,18 +26,7 @@ $data_user = $db->table('tbl_user')->where(['id_user' => $id])->get()->getRow();
                 <div class="info">
                     <p style="margin-top:7px; margin-left:8px"><?= $session->get('full_name') ?></p>
                 </div>
-            </div>
-
-            <div class="form-inline">
-                <div class="input-group" data-widget="sidebar-search">
-                    <input class="form-control form-control-sidebar" style="border-radius: 8px; margin-left: 4px;" type="search" placeholder="Search" aria-label="Search">
-                    <div class="input-group-append">
-                        <button class="btn btn-sidebar" style="color: #f00;">
-                            <i class="fas fa-search fa-fw"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
+            </div>           
 
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
@@ -49,15 +38,7 @@ $data_user = $db->table('tbl_user')->where(['id_user' => $id])->get()->getRow();
                                 Dashboard
                             </p>
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="/recent" class="nav-link">
-                            <i class="nav-icon fas fa-folder" style="color: #f00;"></i>
-                            <p style="color: #000;">
-                                File Manager
-                            </p>
-                        </a>
-                    </li>
+                    </li>                    
                     <li class="nav-item menu-open">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-user" style="color: #f00;"></i>

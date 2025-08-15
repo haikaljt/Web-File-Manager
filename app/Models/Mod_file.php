@@ -31,25 +31,39 @@ class Mod_file extends Model
         return $query;
     }
 
-    public function getByIdParent($id_parent = null, $type = null)
+    public function getByIdParent($filter_category = null, $filter_periode = null, $filter_user_created = null)
     {
-        if ($id_parent) {
-            $query = $this->db->table('tbl_file a')
-                ->select('a.*,b.nama as nama_created')
-                ->join('tbl_user b ', 'a.user_created=b.id_user')
-                ->where('a.id_parent', $id_parent)
-                ->where('a.type', $type)
-                ->orderBy('id', 'desc')
-                ->get()->getResult();
-        } else {
-            $query = $this->db->table('tbl_file a')
-                ->select('a.*,b.nama as nama_created')
-                ->join('tbl_user b ', 'a.user_created=b.id_user')
-                ->where('a.type', $type)
-                ->orderBy('id', 'desc')
-                ->get()->getResult();
-        }
+
+        $query = $this->db->table('tbl_file a');
+        $query->select('a.*,b.nama as nama_created');
+        $query->join('tbl_user b ', 'a.user_created=b.id_user');
+        $query->orderBy('id', 'desc');
+        $query->get()->getResult();
+
         return $query;
+    }
+
+    public function getFilteredData($category, $periode, $type_file, $owner)
+    {
+        $builder = $this->builder();
+
+        if (!empty($category)) {
+            $builder->where('category', $category);
+        }
+
+        if (!empty($periode)) {
+            $builder->where('periode', $periode);
+        }
+        
+        if (!empty($type_file)) {
+            $builder->where('type_file', $type_file);
+        }
+
+        if (!empty($owner)) {
+            $builder->where('owner', $owner);
+        }
+
+        return $builder->get()->getResultArray();
     }
 
     public function getFile($id_parent = null, $type = null, $type_file = null, $nama = null)
